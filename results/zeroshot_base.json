@@ -1,0 +1,32 @@
+{
+  "accuracy": 0.646,
+  "macro_f1": 0.3317,
+  "per_class_f1": {
+    "bearish": 0.0,
+    "bullish": 0.2113,
+    "neutral": 0.7837
+  },
+  "confusion_matrix": [
+    [
+      0,
+      14,
+      130
+    ],
+    [
+      0,
+      30,
+      183
+    ],
+    [
+      0,
+      27,
+      616
+    ]
+  ],
+  "n": 1000,
+  "name": "zeroshot_base",
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "adapter": null,
+  "shots_per_class": 0,
+  "seconds": 67.3
+}

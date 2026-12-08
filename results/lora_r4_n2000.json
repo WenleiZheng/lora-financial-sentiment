@@ -1,0 +1,87 @@
+{
+  "accuracy": 0.871,
+  "macro_f1": 0.8365,
+  "per_class_f1": {
+    "bearish": 0.7829,
+    "bullish": 0.8201,
+    "neutral": 0.9063
+  },
+  "confusion_matrix": [
+    [
+      110,
+      5,
+      29
+    ],
+    [
+      2,
+      171,
+      40
+    ],
+    [
+      25,
+      28,
+      590
+    ]
+  ],
+  "n": 1000,
+  "name": "lora_r4_n2000",
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "adapter": "adapters/lora_r4_n2000",
+  "rank": 4,
+  "alpha": 8,
+  "epochs": 2,
+  "lr": 0.0002,
+  "n_train": 2000,
+  "trainable_params": 2199552,
+  "train_seconds": 642.7,
+  "loss_log": [
+    {
+      "step": 20,
+      "loss": 0.6519
+    },
+    {
+      "step": 40,
+      "loss": 0.2263
+    },
+    {
+      "step": 60,
+      "loss": 0.2479
+    },
+    {
+      "step": 80,
+      "loss": 0.1525
+    },
+    {
+      "step": 100,
+      "loss": 0.2121
+    },
+    {
+      "step": 120,
+      "loss": 0.179
+    },
+    {
+      "step": 140,
+      "loss": 0.2482
+    },
+    {
+      "step": 160,
+      "loss": 0.1105
+    },
+    {
+      "step": 180,
+      "loss": 0.2696
+    },
+    {
+      "step": 200,
+      "loss": 0.3631
+    },
+    {
+      "step": 220,
+      "loss": 0.0923
+    },
+    {
+      "step": 240,
+      "loss": 0.0614
+    }
+  ]
+}

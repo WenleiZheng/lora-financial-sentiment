@@ -1,0 +1,51 @@
+{
+  "accuracy": 0.848,
+  "macro_f1": 0.8154,
+  "per_class_f1": {
+    "bearish": 0.7758,
+    "bullish": 0.7846,
+    "neutral": 0.8858
+  },
+  "confusion_matrix": [
+    [
+      109,
+      4,
+      31
+    ],
+    [
+      2,
+      173,
+      38
+    ],
+    [
+      26,
+      51,
+      566
+    ]
+  ],
+  "n": 1000,
+  "name": "lora_r16_n500",
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "adapter": "adapters/lora_r16_n500",
+  "rank": 16,
+  "alpha": 32,
+  "epochs": 2,
+  "lr": 0.0002,
+  "n_train": 500,
+  "trainable_params": 8798208,
+  "train_seconds": 1100.4,
+  "loss_log": [
+    {
+      "step": 20,
+      "loss": 0.4196
+    },
+    {
+      "step": 40,
+      "loss": 0.1567
+    },
+    {
+      "step": 60,
+      "loss": 0.3329
+    }
+  ]
+}

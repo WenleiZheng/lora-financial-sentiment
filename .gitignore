@@ -1,0 +1,6 @@
+.venv/
+adapters/
+__pycache__/
+*.pyc
+.DS_Store
+results/run_all.log

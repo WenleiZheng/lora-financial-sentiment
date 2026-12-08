@@ -1,0 +1,8 @@
+torch
+transformers
+peft
+datasets
+accelerate
+scikit-learn
+matplotlib
+pandas
