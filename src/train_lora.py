@@ -1,10 +1,14 @@
 """LoRA fine-tuning of a small causal LM on financial tweet sentiment (loss on label tokens only)."""
-import argparse, time, random
+import argparse
+import random
+import time
+
 import torch
+from peft import LoraConfig, get_peft_model
 from torch.utils.data import DataLoader
 from transformers import AutoModelForCausalLM, AutoTokenizer, get_linear_schedule_with_warmup
-from peft import LoraConfig, get_peft_model
-from common import *
+
+from common import EVAL_N, LABELS, MODEL, ROOT, SEED, device, load_splits, metrics, prompt, save, score_labels
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--name", required=True)

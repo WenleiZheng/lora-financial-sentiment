@@ -1,9 +1,12 @@
 """Evaluate a base model (zero-shot / few-shot) or a base model + LoRA adapter."""
-import argparse, time
+import argparse
+import time
+
 import torch
-from transformers import AutoModelForCausalLM, AutoTokenizer
 from peft import PeftModel
-from common import *
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+from common import EVAL_N, MODEL, balanced_shots, device, few_shot_prompt, load_splits, metrics, prompt, save, score_labels
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--name", required=True)

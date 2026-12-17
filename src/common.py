@@ -1,11 +1,12 @@
 """Shared data loading, prompt format and label-scoring evaluation."""
-import json, random
+import json
+import random
 from pathlib import Path
 
 import numpy as np
 import torch
 from datasets import load_dataset
-from sklearn.metrics import accuracy_score, f1_score, confusion_matrix
+from sklearn.metrics import accuracy_score, confusion_matrix, f1_score
 
 DATASET = "zeroshot/twitter-financial-news-sentiment"
 MODEL = "Qwen/Qwen2.5-0.5B-Instruct"
@@ -49,14 +50,14 @@ def balanced_shots(train, k_per_class=2, seed=SEED):
     rng = random.Random(seed)
     shots = []
     for lab in range(3):
-        idx = [i for i, l in enumerate(train["label"]) if l == lab]
+        idx = [i for i, y in enumerate(train["label"]) if y == lab]
         shots += [train[i] for i in rng.sample(idx, k_per_class)]
     rng.shuffle(shots)
     return shots
 
 
 def label_token_ids(tok):
-    ids = [tok.encode(" " + l, add_special_tokens=False)[0] for l in LABELS]
+    ids = [tok.encode(" " + name, add_special_tokens=False)[0] for name in LABELS]
     assert len(set(ids)) == 3, f"label first tokens collide: {ids}"
     return ids
 

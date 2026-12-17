@@ -1,5 +1,7 @@
 # LoRA fine-tuning of a small LLM for financial tweet sentiment
 
+![ci](https://github.com/WenleiZheng/lora-financial-sentiment/actions/workflows/ci.yml/badge.svg)
+
 End-to-end fine-tuning project: data, prompt format, parameter-efficient training (LoRA with Hugging Face PEFT and PyTorch), evaluation against prompting and classical baselines, and a learning curve. Everything runs on a single Apple M3 laptop (16 GB).
 
 ## Question
@@ -51,6 +53,7 @@ How far does LoRA fine-tuning take a 0.5B-parameter instruction model on a domai
 ```bash
 python3 -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
+pytest -q             # 14 checks on the code and on the committed results, no model download
 ./run_all.sh          # baselines + all LoRA runs, roughly 1-2 hours on an M3
 cd src && python report.py   # rebuilds results/results_table.md and figures/
 ```
@@ -73,6 +76,7 @@ src/evaluate.py        zero-shot / few-shot / adapter evaluation
 src/baseline_tfidf.py  classical baseline
 src/report.py          results table and figures
 results/               one JSON per run (metrics, confusion matrix, loss log)
+tests/                 prompt format, label scoring (fake model), metrics, and consistency of results with the README
 ```
 
 Trained adapters are written to `adapters/` and not versioned (34 MB each at rank 16).

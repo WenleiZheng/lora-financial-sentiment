@@ -1,0 +1,10 @@
+[tool.ruff]
+line-length = 140
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/report.py" = ["E701", "E702", "E501"]
+"src/train_lora.py" = ["E702"]

@@ -1,9 +1,12 @@
 """Build the results table (markdown) and figures from results/*.json."""
 import json
+
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from common import RESULTS, ROOT, LABELS
+
+from common import LABELS, RESULTS, ROOT
 
 R = {p.stem: json.loads(p.read_text()) for p in RESULTS.glob("*.json")}
 order = [("tfidf_logreg", "TF-IDF + logistic regression (9.5K train)"),
