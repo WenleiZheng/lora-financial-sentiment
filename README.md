@@ -1,29 +1,24 @@
 # LoRA fine-tuning of a small LLM for financial tweet sentiment
 
-![ci](https://github.com/WenleiZheng/lora-financial-sentiment/actions/workflows/ci.yml/badge.svg)
+[![ci](https://github.com/WenleiZheng/lora-financial-sentiment/actions/workflows/ci.yml/badge.svg)](https://github.com/WenleiZheng/lora-financial-sentiment/actions/workflows/ci.yml)
 
-End-to-end fine-tuning project: data, prompt format, parameter-efficient training (LoRA with Hugging Face PEFT and PyTorch), evaluation against prompting and classical baselines, and a learning curve. Everything runs on a single Apple M3 laptop (16 GB).
+How far does LoRA take a 0.5B instruction model on a narrow task, compared with prompting it and with a bag-of-words
+classifier? Task: label a financial news tweet `bearish`, `bullish` or `neutral`.
 
-## Question
-
-How far does LoRA fine-tuning take a 0.5B-parameter instruction model on a domain task compared with prompting it, and compared with a classical bag-of-words classifier trained on the full training set?
-
-## Setup
-
-- **Task:** classify a financial news tweet as `bearish`, `bullish` or `neutral` ([`zeroshot/twitter-financial-news-sentiment`](https://huggingface.co/datasets/zeroshot/twitter-financial-news-sentiment): 9,543 train, 2,388 validation).
-- **Model:** `Qwen/Qwen2.5-0.5B-Instruct`, loaded in bfloat16.
-- **LoRA:** adapters on all attention and MLP projections (`q,k,v,o,gate,up,down`), alpha = 2 x rank, dropout 0.05, 2 epochs, learning rate 2e-4, batch 16, AdamW with linear warm-up and decay. Rank 16 trains 8.8M parameters (1.75% of the model).
-- **Loss:** cross-entropy on the answer tokens only (the label word and end-of-sequence); the prompt is masked. Logits are computed only for the last positions to save memory.
-- **Prediction:** compare the next-token logits of the three label words. This makes every method (zero-shot, few-shot, fine-tuned) comparable without parsing free text.
-- **Evaluation:** one fixed random sample of 1,000 tweets from the validation split, the same for every row below. Seed 42.
-
-## Results
+**Result.** With 500 labelled examples, LoRA reaches macro-F1 0.815; TF-IDF + logistic regression reaches 0.503 on
+the same 500 examples and 0.758 on all 9,543. With 2,000 examples LoRA reaches 0.852. Everything ran on one Apple M3
+laptop (16 GB). Evaluation is on 1,000 tweets, one seed.
 
 | Model | Accuracy | Macro-F1 | Bearish F1 | Bullish F1 | Neutral F1 |
 |---|---|---|---|---|---|
-| TF-IDF + logistic regression (all 9.5K train examples) | 0.826 | 0.758 | 0.664 | 0.723 | 0.886 |
+| TF-IDF + logistic regression (9.5K train) | 0.826 | 0.758 | 0.664 | 0.723 | 0.886 |
+| TF-IDF + logistic regression (500 train) | 0.691 | 0.503 | 0.287 | 0.403 | 0.820 |
+| TF-IDF + logistic regression (1,000 train) | 0.734 | 0.581 | 0.407 | 0.497 | 0.839 |
+| TF-IDF + logistic regression (2,000 train) | 0.765 | 0.637 | 0.477 | 0.576 | 0.859 |
 | Qwen2.5-0.5B-Instruct, zero-shot | 0.646 | 0.332 | 0.000 | 0.211 | 0.784 |
-| Qwen2.5-0.5B-Instruct, 6-shot (2 per class) | 0.693 | 0.454 | 0.335 | 0.217 | 0.809 |
+| Qwen2.5-0.5B-Instruct, 6-shot | 0.693 | 0.454 | 0.335 | 0.217 | 0.809 |
+| Qwen2.5-0.5B-Instruct, zero-shot, chat template | 0.542 | 0.320 | 0.000 | 0.235 | 0.726 |
+| Qwen2.5-0.5B-Instruct, 6-shot, chat template | 0.751 | 0.693 | 0.625 | 0.635 | 0.820 |
 | LoRA r=16, 500 train examples | 0.848 | 0.815 | 0.776 | 0.785 | 0.886 |
 | LoRA r=16, 1,000 train examples | 0.863 | 0.825 | 0.774 | 0.800 | 0.902 |
 | **LoRA r=16, 2,000 train examples** | **0.885** | **0.852** | 0.815 | 0.824 | 0.917 |
@@ -34,49 +29,51 @@ How far does LoRA fine-tuning take a 0.5B-parameter instruction model on a domai
 
 ## What the results show
 
-- **Prompting alone fails on this task.** The zero-shot model predicts `neutral` for almost every tweet (it never outputs `bearish`: bearish F1 = 0.000, see the confusion matrix). Six in-context examples help (macro-F1 0.33 to 0.45) but stay far from usable.
-- **A few hundred labelled examples are enough to change that.** With 500 training examples LoRA already beats the TF-IDF model that saw 19 times more data (macro-F1 0.815 vs 0.758), and it keeps improving with more data (0.852 at 2,000).
-- **The gain is concentrated in the minority classes.** Bearish F1 goes from 0.000 (zero-shot) to 0.815; neutral, the majority class, was already well handled.
-- **Rank 4 vs rank 16:** rank 16 is 1.4 points better in accuracy, which is within the noise of a 1,000-tweet evaluation (see below), so I do not claim rank matters here. Rank 4 trains 4 times fewer parameters (2.2M) and its adapter is 8 MB instead of 34 MB.
+- **How the model is prompted changes the baseline a lot.** 6-shot goes from macro-F1 0.454 with a plain completion
+  prompt to 0.693 with the model's chat template. The chat rows were added after the first results, because the plain
+  prompt alone understated what prompting can do. LoRA is still ahead.
+- **Zero-shot does not work in either format.** The model never predicts `bearish`.
+- **The gain over TF-IDF is largest when labels are few**, and it is concentrated in the two minority classes.
+- **Rank 4 vs rank 16:** 1.4 points of accuracy, within the noise of this evaluation. Rank 4 trains a quarter of the
+  parameters (2.2M against 8.8M).
 
-## Limitations (read before quoting the numbers)
+## How it works
 
-- **Single run per setting, one seed.** No confidence intervals were computed across seeds. With 1,000 evaluation tweets, the binomial standard error on accuracy is about 1 point, so differences under roughly 2 points should not be read as real.
-- **Small evaluation sample.** I used 1,000 of the 2,388 validation tweets so the full set of experiments fits a laptop budget. The validation split of this dataset serves as the held-out test set; no model selection was done on it except the rank 4 vs 16 comparison reported above.
-- **Different training budgets.** TF-IDF uses all 9,543 training examples; LoRA uses at most 2,000.
-- **No hyperparameter search.** Learning rate, epochs and batch size were set once; results could improve or change with tuning.
-- **Small model, one domain.** Conclusions apply to a 0.5B model on tweet-length financial sentiment, not to larger models or to other tasks.
-- **Training times are not reported.** The laptop was heavily loaded by other applications during the runs, so wall-clock times were not comparable between runs.
+- Data: [`zeroshot/twitter-financial-news-sentiment`](https://huggingface.co/datasets/zeroshot/twitter-financial-news-sentiment)
+  (9,543 train, 2,388 validation). The evaluation set is a fixed random sample of 1,000 validation tweets (seed 42).
+- Model: `Qwen/Qwen2.5-0.5B-Instruct` in bfloat16.
+- LoRA (PEFT): adapters on all attention and MLP projections, alpha = 2 x rank, dropout 0.05, 2 epochs, learning rate
+  2e-4, batch 16, AdamW with linear warm-up and decay. Rank 16 trains 1.75% of the parameters.
+- Loss: cross-entropy on the answer tokens only; the prompt is masked.
+- Prediction: compare next-token scores of the three label words, so no free text is parsed. The LoRA models are
+  trained and evaluated on the plain completion prompt.
 
-## Reproduce
+## Run it
+
+Python 3.10 or later (run with 3.12). The first run downloads the model and data from Hugging Face.
 
 ```bash
 python3 -m venv .venv && . .venv/bin/activate
-pip install -r requirements.txt
-pytest -q             # 14 checks on the code and on the committed results, no model download
-./run_all.sh          # baselines + all LoRA runs, roughly 1-2 hours on an M3
-cd src && python report.py   # rebuilds results/results_table.md and figures/
-```
-
-Single run example:
-
-```bash
+pip install -r requirements.txt pytest ruff
+pytest -q                        # code and result-consistency tests, no model download
 cd src
-python train_lora.py --name my_run --n_train 2000 --rank 16 --alpha 32 --epochs 2
-python evaluate.py --name my_zero_shot            # base model, zero-shot
-python evaluate.py --name my_fewshot --shots 2    # base model, 6-shot
+python baseline_tfidf.py         # all training data; add --n_train 500 for the same subset as LoRA
+python check_overlap.py          # train/evaluation duplicate count
+python evaluate.py --name zeroshot_base
+python train_lora.py --name my_run --n_train 500
+python report.py                 # results table and figures
 ```
 
-## Layout
+`./run_all.sh` (from the root) runs every experiment whose result file is missing, roughly 1-2 hours on an M3 in total.
+The LoRA results here are from the original runs; the TF-IDF and chat-template rows were run later, and TF-IDF (all
+data) and plain zero-shot were re-run and matched. Last run with torch 2.16, transformers 5.27, peft 0.22.
 
-```
-src/common.py          data loading, prompt format, label-logit scoring, metrics
-src/train_lora.py      LoRA training + evaluation of the merged model
-src/evaluate.py        zero-shot / few-shot / adapter evaluation
-src/baseline_tfidf.py  classical baseline
-src/report.py          results table and figures
-results/               one JSON per run (metrics, confusion matrix, loss log)
-tests/                 prompt format, label scoring (fake model), metrics, and consistency of results with the README
-```
+## Limitations
 
-Trained adapters are written to `adapters/` and not versioned (34 MB each at rank 16).
+- One run per setting, one seed. On 1,000 tweets the standard error of accuracy is about 1 point.
+- The dataset has near-duplicates across its splits. Ignoring case and links, 10 of the 1,000 evaluation tweets also
+  appear in the 2,000 training examples, and 19 in the full training set. They were not removed.
+- The validation split serves as the test set. Rank 4 and rank 16 were both compared on it.
+- No hyperparameter search, for LoRA or for TF-IDF.
+- One small model and one domain. LoRA was run with at most 2,000 examples.
+- Training times are not reported: the laptop was loaded by other work during the runs.
