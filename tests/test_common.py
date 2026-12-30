@@ -1,6 +1,8 @@
 import torch
 
+import check_overlap
 import common
+import evaluate_chat
 
 
 class FakeTok:
@@ -82,3 +84,13 @@ def test_metrics_values():
     assert m["accuracy"] == round(4 / 6, 4)
     assert m["confusion_matrix"] == [[1, 1, 0], [0, 2, 0], [1, 0, 1]]
     assert m["n"] == 6 and set(m["per_class_f1"]) == set(common.LABELS)
+
+
+def test_overlap_ignores_links_case_and_spacing():
+    assert check_overlap.overlap(["Stocks  fall https://t.co/a"], ["stocks fall https://t.co/b", "Stocks rise"]) == 1
+
+
+def test_chat_messages_alternate_and_end_with_the_tweet():
+    messages = evaluate_chat.chat_messages("q", [{"text": "a", "label": 0}])
+    assert [m["role"] for m in messages] == ["user", "assistant", "user"]
+    assert messages[1]["content"] == "bearish" and messages[-1]["content"].endswith("Tweet: q")

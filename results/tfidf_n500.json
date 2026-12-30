@@ -1,0 +1,29 @@
+{
+  "accuracy": 0.691,
+  "macro_f1": 0.503,
+  "per_class_f1": {
+    "bearish": 0.287,
+    "bullish": 0.4025,
+    "neutral": 0.8196
+  },
+  "confusion_matrix": [
+    [
+      33,
+      19,
+      92
+    ],
+    [
+      29,
+      65,
+      119
+    ],
+    [
+      24,
+      26,
+      593
+    ]
+  ],
+  "n": 1000,
+  "name": "tfidf_n500",
+  "n_train": 500
+}

@@ -1,0 +1,31 @@
+{
+  "accuracy": 0.542,
+  "macro_f1": 0.3203,
+  "per_class_f1": {
+    "bearish": 0.0,
+    "bullish": 0.2351,
+    "neutral": 0.7258
+  },
+  "confusion_matrix": [
+    [
+      0,
+      96,
+      48
+    ],
+    [
+      0,
+      63,
+      150
+    ],
+    [
+      0,
+      164,
+      479
+    ]
+  ],
+  "n": 1000,
+  "name": "zeroshot_chat",
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "shots_per_class": 0,
+  "chat_template": true
+}
