@@ -5,6 +5,19 @@
 How far does LoRA take a 0.5B instruction model on a narrow task, compared with prompting it and with a bag-of-words
 classifier? Task: label a financial news tweet `bearish`, `bullish` or `neutral`.
 
+![Macro-F1 against number of training examples: LoRA stays above TF-IDF trained on the same examples, on all the data, and above every prompting baseline](figures/learning_curve.png)
+
+## In 30 seconds
+
+| | |
+|---|---|
+| **Problem** | How far does LoRA take a 0.5B model on labelling financial tweets, compared with prompting and a bag-of-words classifier? |
+| **Approach** | Qwen2.5-0.5B with LoRA, few-shot prompting and TF-IDF, all scored on the same 1,000 tweets. |
+| **Finding** | With 500 labelled examples LoRA reaches macro-F1 0.815, above TF-IDF trained on all 9,543 (0.758). |
+| **Limit** | One seed, no hyperparameter search, and the validation split serves as the test set. |
+
+## Results
+
 **Result.** With 500 labelled examples, LoRA reaches macro-F1 0.815; TF-IDF + logistic regression reaches 0.503 on
 the same 500 examples and 0.758 on all 9,543. With 2,000 examples LoRA reaches 0.852. Everything ran on one Apple M3
 laptop (16 GB). Evaluation is on 1,000 tweets, one seed.
@@ -24,7 +37,6 @@ laptop (16 GB). Evaluation is on 1,000 tweets, one seed.
 | **LoRA r=16, 2,000 train examples** | **0.885** | **0.852** | 0.815 | 0.824 | 0.917 |
 | LoRA r=4, 2,000 train examples | 0.871 | 0.837 | 0.783 | 0.820 | 0.906 |
 
-![Learning curve](figures/learning_curve.png)
 ![Confusion matrices](figures/confusion_matrices.png)
 
 ## What the results show
@@ -67,6 +79,13 @@ python report.py                 # results table and figures
 `./run_all.sh` (from the root) runs every experiment whose result file is missing, roughly 1-2 hours on an M3 in total.
 The LoRA results here are from the original runs; the TF-IDF and chat-template rows were run later, and TF-IDF (all
 data) and plain zero-shot were re-run and matched. Last run with torch 2.16, transformers 5.27, peft 0.22.
+
+## Design decisions
+
+- **TF-IDF also gets the same training subsets as LoRA**, so the comparison holds at equal label budget.
+- **Prompting is given a second chance** with the chat template, because the plain prompt understated it.
+- **Labels are scored, not generated**, so there is no free text to parse.
+- **A test ties the README table to the result files**, so a stale number fails CI.
 
 ## Limitations
 
