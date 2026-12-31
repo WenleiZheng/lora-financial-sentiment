@@ -57,7 +57,9 @@ laptop (16 GB). Evaluation is on 1,000 tweets, one seed.
 - LoRA (PEFT): adapters on all attention and MLP projections, alpha = 2 x rank, dropout 0.05, 2 epochs, learning rate
   2e-4, batch 16, AdamW with linear warm-up and decay. Rank 16 trains 1.75% of the parameters.
 - Loss: cross-entropy on the answer tokens only; the prompt is masked.
-- Prediction: compare next-token scores of the three label words, so no free text is parsed. The LoRA models are
+- Prediction: only the first token of each label word is scored, not the whole word, so no free text is parsed. On the
+  plain prompt these tokens are ` bear`, ` bullish` and ` neutral`. The chat-template rows add up the first tokens of
+  the lower-case and capitalised spellings (`bear`/`Bear`, `bull`/`B`, `neutral`/`Neutral`). The LoRA models are
   trained and evaluated on the plain completion prompt.
 
 ## Run it
@@ -84,8 +86,8 @@ data) and plain zero-shot were re-run and matched. Last run with torch 2.16, tra
 
 - **TF-IDF also gets the same training subsets as LoRA**, so the comparison holds at equal label budget.
 - **Prompting is given a second chance** with the chat template, because the plain prompt understated it.
-- **Labels are scored, not generated**, so there is no free text to parse.
-- **A test ties the README table to the result files**, so a stale number fails CI.
+- **Labels are scored by their first token, not generated**, so there is no free text to parse.
+- **A test ties the README table to the JSON result files**, so a stale number fails CI.
 
 ## Limitations
 

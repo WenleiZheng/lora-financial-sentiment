@@ -6,23 +6,11 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from common import LABELS, RESULTS, ROOT
+from common import LABELS, RESULTS, ROOT, ROWS
 
 R = {p.stem: json.loads(p.read_text()) for p in RESULTS.glob("*.json")}
-order = [("tfidf_logreg", "TF-IDF + logistic regression (9.5K train)"),
-         ("tfidf_n500", "TF-IDF + logistic regression (500 train)"),
-         ("tfidf_n1000", "TF-IDF + logistic regression (1,000 train)"),
-         ("tfidf_n2000", "TF-IDF + logistic regression (2,000 train)"),
-         ("zeroshot_base", "Qwen2.5-0.5B-Instruct, zero-shot"),
-         ("fewshot6_base", "Qwen2.5-0.5B-Instruct, 6-shot"),
-         ("zeroshot_chat", "Qwen2.5-0.5B-Instruct, zero-shot, chat template"),
-         ("fewshot6_chat", "Qwen2.5-0.5B-Instruct, 6-shot, chat template"),
-         ("lora_r16_n500", "LoRA r=16, 500 train examples"),
-         ("lora_r16_n1000", "LoRA r=16, 1,000 train examples"),
-         ("lora_r16_n2000", "LoRA r=16, 2,000 train examples"),
-         ("lora_r4_n2000", "LoRA r=4, 2,000 train examples")]
 rows = ["| Model | Accuracy | Macro-F1 | Bearish F1 | Bullish F1 | Neutral F1 |", "|---|---|---|---|---|---|"]
-for k, label in order:
+for k, label in ROWS:
     if k in R:
         r = R[k]; f = r["per_class_f1"]
         rows.append(f"| {label} | {r['accuracy']:.3f} | {r['macro_f1']:.3f} | {f['bearish']:.3f} | {f['bullish']:.3f} | {f['neutral']:.3f} |")

@@ -4,7 +4,7 @@ import json
 import numpy as np
 import pytest
 
-from common import LABELS, RESULTS, ROOT
+from common import LABELS, RESULTS, ROOT, ROWS
 
 FILES = sorted(p for p in RESULTS.glob("*.json"))
 
@@ -28,12 +28,29 @@ def test_all_runs_use_the_same_evaluation_sample():
     assert sizes == {1000}
 
 
-def test_readme_table_matches_results_table():
-    """Every row of results_table.md has a README row with the same five numbers (labels may be worded differently)."""
-    def numbers(row):
-        return tuple(c.strip() for c in row.strip("|").split("|")[1:])
+def expected_rows():
+    """The table as the JSON result files say it should read."""
+    assert {p.stem for p in FILES} == {name for name, _ in ROWS}, "every result file needs a row, and every row a file"
+    out = []
+    for name, label in ROWS:
+        r = json.loads((RESULTS / f"{name}.json").read_text())
+        values = [r["accuracy"], r["macro_f1"], *(r["per_class_f1"][n] for n in LABELS)]
+        out.append("| " + " | ".join([label, *(f"{v:.3f}" for v in values)]) + " |")
+    return out
 
-    table = (ROOT / "results" / "results_table.md").read_text().strip().splitlines()[2:]
-    readme_rows = {numbers(r) for r in (ROOT / "README.md").read_text().replace("**", "").splitlines() if r.startswith("|")}
-    for row in table:
-        assert numbers(row) in readme_rows, f"README is out of date for: {row}"
+
+def table_rows(path):
+    """Data rows of the table with a Macro-F1 column, without bold marks."""
+    lines = path.read_text().replace("**", "").splitlines()
+    start = next(i for i, line in enumerate(lines) if line.startswith("| Model |") and "Macro-F1" in line)
+    rows = []
+    for line in lines[start + 2:]:
+        if not line.startswith("|"):
+            break
+        rows.append(line)
+    return rows
+
+
+@pytest.mark.parametrize("path", [ROOT / "README.md", RESULTS / "results_table.md"], ids=lambda p: p.name)
+def test_table_matches_the_json_results(path):
+    assert table_rows(path) == expected_rows()

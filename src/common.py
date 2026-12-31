@@ -15,6 +15,19 @@ INSTRUCTION = ("Classify the sentiment of this financial news tweet "
                "as bearish, bullish or neutral.")
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "results"
+# result file -> row label, in table order
+ROWS = [("tfidf_logreg", "TF-IDF + logistic regression (9.5K train)"),
+        ("tfidf_n500", "TF-IDF + logistic regression (500 train)"),
+        ("tfidf_n1000", "TF-IDF + logistic regression (1,000 train)"),
+        ("tfidf_n2000", "TF-IDF + logistic regression (2,000 train)"),
+        ("zeroshot_base", "Qwen2.5-0.5B-Instruct, zero-shot"),
+        ("fewshot6_base", "Qwen2.5-0.5B-Instruct, 6-shot"),
+        ("zeroshot_chat", "Qwen2.5-0.5B-Instruct, zero-shot, chat template"),
+        ("fewshot6_chat", "Qwen2.5-0.5B-Instruct, 6-shot, chat template"),
+        ("lora_r16_n500", "LoRA r=16, 500 train examples"),
+        ("lora_r16_n1000", "LoRA r=16, 1,000 train examples"),
+        ("lora_r16_n2000", "LoRA r=16, 2,000 train examples"),
+        ("lora_r4_n2000", "LoRA r=4, 2,000 train examples")]
 SEED = 42
 EVAL_N = 1000  # fixed random sample of the validation split used for every evaluation (laptop budget)
 
